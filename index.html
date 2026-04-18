@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --border-hover: #c8c5bb;
+    --text: #1a1916;
+    --text-muted: #7a7870;
+    --text-faint: #b0aea6;
+    --accent: #2d6a4f;
+    --accent-light: #e8f4ee;
+    --accent-text: #1d4d38;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-hover: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 16px; height: 16px; fill: white; }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--text-faint);
+    font-family: 'DM Mono', monospace;
+    margin-top: 1px;
+  }
+
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.1px;
+  }
+
+  .add-btn:hover { opacity: 0.88; }
+  .add-btn:active { transform: scale(0.97); }
+
+  .search-bar {
+    margin-bottom: 20px;
+  }
+
+  .search-bar input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar input::placeholder { color: var(--text-faint); }
+
+  .count {
+    font-size: 11px;
+    color: var(--text-faint);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 14px;
+    letter-spacing: 0.3px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px 14px;
+    position: relative;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.15s;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-hover);
+    transform: translateY(-1px);
+  }
+
+  .card-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: none;
+    gap: 4px;
+  }
+
+  .card:hover .card-actions { display: flex; }
+
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .icon-btn:hover { background: var(--surface); color: var(--text); border-color: var(--border-hover); }
+  .icon-btn.del:hover { background: var(--danger-light); color: var(--danger); border-color: #f0c0bb; }
+
+  .card-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    padding-right: 56px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.1px;
+  }
+
+  .card-memo {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+    min-height: 38px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-text);
+    background: var(--accent-light);
+    padding: 5px 9px;
+    border-radius: 4px;
+    text-decoration: none;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.15s;
+    letter-spacing: -0.2px;
+  }
+
+  .card-link:hover { opacity: 0.75; }
+
+  .empty {
+    text-align: center;
+    padding: 60px 0;
+    color: var(--text-faint);
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.4; }
+
+  /* Modal */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,18,14,0.35);
+    backdrop-filter: blur(2px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    animation: modalIn 0.18s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal h2 { font-size: 16px; font-weight: 500; margin-bottom: 18px; color: var(--text); letter-spacing: -0.2px; }
+
+  .form-row { margin-bottom: 14px; }
+
+  .form-row label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-row input,
+  .form-row textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-row input:focus,
+  .form-row textarea:focus { border-color: var(--accent); background: var(--surface); }
+
+  .form-row textarea { height: 80px; resize: vertical; line-height: 1.6; }
+
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s; border: 1px solid var(--border); }
+
+  .btn-cancel { background: transparent; color: var(--text-muted); }
+  .btn-cancel:hover { background: var(--bg); color: var(--text); }
+
+  .btn-save { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-save:hover { opacity: 0.88; }
+  .btn-save:active { transform: scale(0.97); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: white;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 300;
+    letter-spacing: 0.2px;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm0 4h8v2H2zm0 4h10v2H2z"/></svg>
+      </div>
+      <div>
+        <h1>My Tools</h1>
+        <div class="subtitle">tool startpage</div>
+      </div>
+    </div>
+    <button class="add-btn" onclick="openModal()">
+      <svg width="12" height="12" fill="white" viewBox="0 0 12 12"><path d="M5 0h2v5h5v2H7v5H5V7H0V5h5z"/></svg>
+      ツールを追加
+    </button>
+  </header>
+
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="ツールを検索..." oninput="render()" />
+  </div>
+
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none;">
+    <div class="empty-icon">&#9635;</div>
+    まだツールが登録されていません。<br>「ツールを追加」ボタンから始めましょう。
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h2 id="modal-title">ツールを追加</h2>
+    <div class="form-row">
+      <label>ツール名</label>
+      <input id="f-name" placeholder="例: Canva" />
+    </div>
+    <div class="form-row">
+      <label>URL</label>
+      <input id="f-url" type="url" placeholder="https://..." />
+    </div>
+    <div class="form-row">
+      <label>メモ</label>
+      <textarea id="f-memo" placeholder="例: デザイン作成ツール。テンプレートが豊富。"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-save" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let tools = [];
+  let editIndex = -1;
+
+  function load() {
+    try {
+      const d = localStorage.getItem('my-tools');
+      if (d) tools = JSON.parse(d);
+    } catch(e) { tools = []; }
+    render();
+  }
+
+  function save() {
+    localStorage.setItem('my-tools', JSON.stringify(tools));
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function render() {
+    const q = (document.getElementById('search').value || '').toLowerCase();
+    const filtered = tools.filter(t =>
+      t.name.toLowerCase().includes(q) ||
+      t.memo.toLowerCase().includes(q) ||
+      t.url.toLowerCase().includes(q)
+    );
+
+    const countEl = document.getElementById('count');
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+
+    countEl.textContent = tools.length + ' tools';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    grid.innerHTML = filtered.map((t, i) => {
+      const realIdx = tools.indexOf(t);
+      return `
+        <div class="card">
+          <div class="card-actions">
+            <button class="icon-btn" title="編集" onclick="openEdit(${realIdx})">✎</button>
+            <button class="icon-btn del" title="削除" onclick="deleteItem(${realIdx})">✕</button>
+          </div>
+          <div class="card-name" title="${esc(t.name)}">${esc(t.name)}</div>
+          <div class="card-memo">${esc(t.memo) || '<span style="opacity:0.4">メモなし</span>'}</div>
+          <a class="card-link" href="${esc(t.url)}" target="_blank">${esc(t.url)}</a>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openModal() {
+    editIndex = -1;
+    document.getElementById('modal-title').textContent = 'ツールを追加';
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-url').value = '';
+    document.getElementById('f-memo').value = '';
+    document.getElementById('overlay').classList.add('open');
+    setTimeout(() => document.getElementById('f-name').focus(), 50);
+  }
+
+  function openEdit(i) {
+    editIndex = i;
+    const t = tools[i];
+    document.getElementById('modal-title').textContent = 'ツールを編集';
+    document.getElementById('f-name').value = t.name;
+    document.getElementById('f-url').value = t.url;
+    document.getElementById('f-memo').value = t.memo;
+    document.getElementById('overlay').classList.add('open');
+    setTimeout(() => document.getElementById('f-name').focus(), 50);
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+
+  function saveItem() {
+    const name = document.getElementById('f-name').value.trim();
+    const url = document.getElementById('f-url').value.trim();
+    const memo = document.getElementById('f-memo').value.trim();
+    if (!name) { alert('ツール名を入力してください。'); return; }
+    if (!url) { alert('URLを入力してください。'); return; }
+    if (editIndex >= 0) {
+      tools[editIndex] = { name, url, memo };
+      showToast('更新しました');
+    } else {
+      tools.push({ name, url, memo });
+      showToast('追加しました');
+    }
+    closeModal();
+    save();
+    render();
+  }
+
+  function deleteItem(i) {
+    if (!confirm(`「${tools[i].name}」を削除しますか？`)) return;
+    tools.splice(i, 1);
+    save();
+    render();
+    showToast('削除しました');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('search').focus();
+    }
+  });
+
+  load();
+</script>
+</body>
+</html>
